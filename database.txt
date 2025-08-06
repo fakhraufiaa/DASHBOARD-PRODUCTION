@@ -1,0 +1,157 @@
+export type ProductionItem = {
+  id: number
+  name: string
+  total: number
+  remaining: number
+  onprocess: number
+  status: "active" | "completed" | "warning" | "inactive"
+  created_at: string
+  updated_at: string
+  deleted_at: string | null
+}
+
+export let productionData: ProductionItem[] = [
+  {
+    id: 1,
+    name: "Battery Pack A",
+    total: 100,
+    remaining: 40,
+    onprocess: 20,
+    status: "active",
+    created_at: "2025-01-01T10:00:00Z",
+    updated_at: "2025-01-10T10:00:00Z",
+    deleted_at: null,
+  },
+  {
+    id: 2,
+    name: "Cooling Unit B",
+    total: 80,
+    remaining: 0,
+    onprocess: 0,
+    status: "completed",
+    created_at: "2025-01-01T10:00:00Z",
+    updated_at: "2025-01-10T10:00:00Z",
+    deleted_at: null,
+  },
+  {
+    id: 3,
+    name: "Power System C",
+    total: 120,
+    remaining: 50,
+    onprocess: 10,
+    status: "active",
+    created_at: "2025-01-01T10:00:00Z",
+    updated_at: "2025-01-10T10:00:00Z",
+    deleted_at: null,
+  },
+  {
+    id: 4,
+    name: "Module D",
+    total: 90,
+    remaining: 60,
+    onprocess: 5,
+    status: "active",
+    created_at: "2025-01-01T10:00:00Z",
+    updated_at: "2025-01-10T10:00:00Z",
+    deleted_at: null,
+  },
+  {
+    id: 5,
+    name: "Inverter E",
+    total: 50,
+    remaining: 25,
+    onprocess: 10,
+    status: "warning",
+    created_at: "2025-01-01T10:00:00Z",
+    updated_at: "2025-01-10T10:00:00Z",
+    deleted_at: null,
+  },
+]
+
+model Production {
+  id        BigInt   @id @default(autoincrement())
+  name      String
+  status    ProductionStatus
+  code       String    @unique 
+  totalTarget     Int
+  start     DateTime
+  endTarget DateTime      
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+
+  personProductions  PersonProduction[]
+  units        ProductionUnit[]
+}
+
+enum ProductionStatus {
+  ACTIVE
+  COMPLETED
+  WARNING
+  INACTIVE
+}
+
+model PersonProduction {
+  id            BigInt   @id @default(autoincrement())
+  assignment    Assignment
+  productionId  BigInt
+  personId      BigInt
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime? @updatedAt
+  finishedAt    DateTime?  
+
+  production    Production @relation(fields: [productionId], references: [id])
+  person        Person     @relation(fields: [personId], references: [id])
+}
+
+enum Assignment {
+  WIRING
+  ASSY
+  QC
+  LABELLING
+  PACKAGING
+}
+
+//??? LIST PROCES PRODUCTION MENDING AMBIL DARI  ProductionUnit yg ada codenya ATAU ProcessUnitProduction yg cuman id aja
+
+model ProductionUnit {
+  id           BigInt   @id @default(autoincrement())
+  code   String   // hasil generated, misal: BPA0825-0001, BPA0825-0002 gabungan dari production.code dan ProductionUnit.unitNumber
+  unitNumber   int      //no urut misal 0001, 0002, 0003
+  productId BigInt
+  createdAt    DateTime @default(now())
+
+  production   Production @relation(fields: [productId], references: [id])
+  processes    ProcessUnitProduction[]
+
+  @@index([productId])
+}
+
+model ProcessUnitProduction {
+  id           BigInt   @id @default(autoincrement())
+  unitId       BigInt
+  process      unitProcess
+  isDone       Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  finishedAt   DateTime?
+
+  unit   ProductionUnit @relation(fields: [unitId], references: [id])
+  @@index([unitId])
+}
+
+enum unitProcess {
+  WIRING
+  ASSY
+  QC
+  LABELLING
+  FINAL_QC
+  PACKAGING
+  FINISH
+  DELIVERED
+}
+
+[4-HURUF-PREFIX]-[BULAN][TAHUN]-[NOMOR]
+
+
+
